@@ -1,23 +1,29 @@
-import AlunoModel from '../models/AlunosModel.js';
+import AlunosModel from '../models/AlunosModel.js';
 
 export const criar = async (req, res) => {
     try {
+        console.log(req.body);
+
+        const { nome, turma, materia } = req.body;
+
+        console.log(nome, turma, materia);
+
         if (!req.body) {
             return res.status(400).json({ error: 'Corpo da requisição vazio. Envie os dados!' });
         }
 
-        const { nome, turma, materia} = req.body;
-
-        if (!nome){
+        if (!nome) {
             return res.status(400).json({ error: 'O campo "nome" é obrigatório!' });
         }
 
-       if (!materia) {
-           return res.status(400).json({ error: 'O campo "materia" é obrigatório!' });
-       }
+        if (!materia) {
+            return res.status(400).json({ error: 'O campo "materia" é obrigatório!' });
+        }
+        if (!turma) {
+            return res.status(400).json({ error: 'O campo "turma" é obrigatório!' });
+        }
 
-
-        const aluno = new AlunoModel({ nome, turma, materia});
+        const aluno = new AlunosModel({ nome, turma, materia });
         const data = await aluno.criar();
 
         return res.status(201).json({ message: 'Registro criado com sucesso!', data });
@@ -29,7 +35,7 @@ export const criar = async (req, res) => {
 
 export const buscarTodos = async (req, res) => {
     try {
-        const registros = await AlunoModel.buscarTodos(req.query);
+        const registros = await AlunosModel.buscarTodos(req.query);
 
         if (!registros || registros.length === 0) {
             return res.status(400).json({ message: 'Nenhum registro encontrado.' });
@@ -50,7 +56,7 @@ export const buscarPorId = async (req, res) => {
             return res.status(400).json({ error: 'O ID enviado não é um número válido.' });
         }
 
-        const aluno = await AlunoModel.buscarPorId(parseInt(id));
+        const aluno = await AlunosModel.buscarPorId(parseInt(id));
 
         if (!aluno) {
             return res.status(404).json({ error: 'Registro não encontrado.' });
@@ -75,7 +81,7 @@ export const atualizar = async (req, res) => {
             return res.status(400).json({ error: 'Corpo da requisição vazio. Envie os dados!' });
         }
 
-        const aluno = await AlunoModel.buscarPorId(parseInt(id));
+        const aluno = await AlunosModel.buscarPorId(parseInt(id));
 
         if (!aluno) {
             return res.status(404).json({ error: 'Registro não encontrado para atualizar.' });
@@ -90,14 +96,16 @@ export const atualizar = async (req, res) => {
         if (req.body.materia !== undefined) {
             aluno.materia = req.body.materia;
         }
-         
+
         if (req.body.foto !== undefined) {
             aluno.foto = req.body.foto;
         }
 
         const data = await aluno.atualizar();
 
-        return res.status(200).json({ message: `O registro "${data.nome}" foi atualizado com sucesso!`, data });
+        return res
+            .status(200)
+            .json({ message: `O registro "${data.nome}" foi atualizado com sucesso!`, data });
     } catch (error) {
         console.error('Erro ao atualizar:', error);
         return res.status(500).json({ error: 'Erro ao atualizar registro.' });
@@ -112,7 +120,7 @@ export const deletar = async (req, res) => {
             return res.status(400).json({ error: 'ID inválido.' });
         }
 
-        const aluno = await AlunoModel.buscarPorId(parseInt(id));
+        const aluno = await AlunosModel.buscarPorId(parseInt(id));
 
         if (!aluno) {
             return res.status(404).json({ error: 'Registro não encontrado para deletar.' });
@@ -120,7 +128,10 @@ export const deletar = async (req, res) => {
 
         await aluno.deletar();
 
-        return res.status(200).json({ message: `O registro "${aluno.nome}" foi deletado com sucesso!`, deletado: aluno });
+        return res.status(200).json({
+            message: `O registro "${aluno.nome}" foi deletado com sucesso!`,
+            deletado: aluno,
+        });
     } catch (error) {
         console.error('Erro ao deletar:', error);
         return res.status(500).json({ error: 'Erro ao deletar registro.' });

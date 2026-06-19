@@ -4,16 +4,14 @@ import alunosRoutes from './routes/alunosRoute.js';
 import { apiKey } from './lib/middlewares/apiKey.js';
 import arquivoRoutes from './routes/arquivoRoute.js';
 
-
-
 const app = express();
 const PORT = process.env.PORT || 3001;
+
+app.use(express.json());
 
 app.use('/api/exemplos', apiKey, arquivoRoutes);
 
 app.use('/api/alunos', apiKey, alunosRoutes);
-
-app.use(express.json());
 
 app.get('/', (req, res) => {
     res.send('🚀 API funcionando');
